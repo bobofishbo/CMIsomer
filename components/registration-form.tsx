@@ -401,7 +401,7 @@ export function RegistrationForm({ party, partySlug }: RegistrationFormProps) {
     return (
       <Button
         asChild
-        className="w-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center"
+        className="w-full border border-[rgba(118,214,198,0.35)] bg-[linear-gradient(135deg,rgba(46,124,116,0.94),rgba(36,102,96,0.95))] text-white hover:opacity-95 flex items-center justify-center"
       >
         <a
           href={venmoPaymentLink}
@@ -821,7 +821,7 @@ export function RegistrationForm({ party, partySlug }: RegistrationFormProps) {
                       className={`px-3 py-2 rounded ${
                         appliedPromoCode || appliedAndrewIDCode
                           ? "bg-green-700 hover:bg-green-800"
-                          : "bg-indigo-600 hover:bg-indigo-700"
+                          : "border border-[rgba(245,196,110,0.35)] bg-[linear-gradient(135deg,rgba(244,162,97,0.96),rgba(46,124,116,0.94))] hover:opacity-95"
                       } text-white`}
                       disabled={applyingPromo || !!appliedPromoCode || !!appliedAndrewIDCode}
                     >

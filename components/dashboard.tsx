@@ -130,7 +130,7 @@ const RegistrationRow = ({ reg, actions, columns = 8, colorClass = "" }: Registr
     </div>
     <div>
       {reg.tierName ? (
-        <Badge className="bg-purple-900/50 text-[rgba(245,196,110,0.92)] border-purple-700">
+        <Badge className="border-[rgba(244,162,97,0.4)] bg-[rgba(244,162,97,0.18)] text-[rgba(245,196,110,0.96)]">
           {reg.tierName} (${reg.tierPrice || reg.price})
         </Badge>
       ) : (
@@ -686,24 +686,6 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
   const filteredWaitlist = filterRegs(waitlistedRegistrations);
   const filteredPending = filterRegs(pendingRegistrations);
 
-  // Calculate tier progress based on dynamic price tiers  const tierData =
-    priceTiers.length > 0
-      ? priceTiers.map((tier) => {
-          const count = confirmedRegistrations.length <= tier.capacity ? confirmedRegistrations.length : tier.capacity
-          return {
-            name: tier.name,
-            count,
-            capacity: tier.capacity,
-          }
-        })
-      : [
-          {
-            name: "Standard",
-            count: confirmedRegistrations.length,
-            capacity: maxCapacity,
-          },
-        ]
-
   return (
     <div className="relative space-y-6">
       <div className="site-panel relative overflow-hidden rounded-[1.5rem] border-white/12 p-5 sm:p-6">
@@ -719,8 +701,9 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 justify-between items-center">
-        <div className="flex gap-2">          <Button variant="outline" onClick={handleRefresh} disabled={isRefreshing} className="border-white/12 bg-white/[0.05]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleRefresh} disabled={isRefreshing} className="border-white/12 bg-white/[0.05]">
             <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
           </Button>
@@ -793,7 +776,7 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
         <Card className="site-panel border-white/10 bg-[rgba(10,14,22,0.78)]">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-white">Spots Remaining</CardTitle>
-            <Users className="h-4 w-4 text-blue-500" />
+            <Users className="h-4 w-4 text-[rgba(118,214,198,0.92)]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">{maxCapacity - confirmedRegistrations.length}</div>
@@ -851,15 +834,15 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
               config={{
                 confirmed: {
                   label: "Confirmed",
-                  color: "purple",
+                  color: "#f4a261",
                 },
                 waitlisted: {
                   label: "Waitlisted",
-                  color: "blue",
+                  color: "#76d6c6",
                 },
                 limit: {
                   label: "Capacity Limit",
-                  color: "white",
+                  color: "#f8fafc",
                 },
               }}
             >
@@ -876,9 +859,9 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
                   <XAxis type="number" />
                   <YAxis dataKey="name" type="category" width={50} />
                   <Tooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="confirmed" stackId="a" fill="purple" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="pending" stackId="a" fill="pink" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="waitlisted" stackId="a" fill="blue" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="confirmed" stackId="a" fill="#f4a261" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="pending" stackId="a" fill="#f5c46e" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="waitlisted" stackId="a" fill="#76d6c6" radius={[0, 0, 0, 0]} />
                   <Bar dataKey="limit" fill="none" stroke="white" strokeWidth={2} strokeDasharray="5 5" />
                 </BarChart>
               </ResponsiveContainer>
@@ -895,7 +878,7 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
         <CardContent>
           <ChartContainer
             config={{
-              registrations: { label: "Registrations", color: "#a855f7" },
+              registrations: { label: "Registrations", color: "#76d6c6" },
             }}
             className="h-[320px]"
           >
@@ -946,11 +929,11 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
                 config={{
                   confirmed: {
                     label: "Confirmed",
-                    color: "purple",
+                    color: "#f4a261",
                   },
                   pending: {
                     label: "Pending",
-                    color: "pink",
+                    color: "#f5c46e",
                   },
                 }}
               >
@@ -962,8 +945,8 @@ export function Dashboard({ party, partySlug, initialData }: DashboardProps) {
                     <XAxis type="number" />
                     <YAxis dataKey="name" type="category" width={80} />
                     <Tooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="confirmed" stackId="a" fill="purple" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="pending" stackId="a" fill="pink" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="confirmed" stackId="a" fill="#f4a261" radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="pending" stackId="a" fill="#f5c46e" radius={[0, 0, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartContainer>

@@ -39,6 +39,10 @@ const ANDREW_ID_PROMO_SET = new Set([
   "yimings2",
 ])
 
+function getPartyLookupSlug(partySlug: string): string {
+  return partySlug.length > 64 ? registrationTableSuffix(partySlug) : partySlug
+}
+
 // Define the registration schema
 const registrationSchema = z.object({
   name: z.string().min(2),
@@ -450,14 +454,15 @@ export async function getTicketTierInfo(partySlug: string) {
 
 async function getCurrentTierForParty(partySlug: string): Promise<{ name: string; price: number; index: number; tiers: PriceTier[] }> {
   const priceTiers = await getPriceTiers(partySlug)
-  const registrations = await getRegistrations(partySlug)
-  const confirmedCount = registrations.filter((reg) => reg.status === "confirmed").length
-
+  const lookupSlug = getPartyLookupSlug(partySlug)
+  const registrations = await getRegistrations(lookupSlug)
+  const confirmedCount = registrations.filter((reg) => reg.status !== "waitlisted").length
+  
   if (priceTiers.length === 0) {
     const { data: party } = await supabase
       .from("parties")
       .select("ticket_price")
-      .eq("slug", partySlug)
+      .eq("slug", lookupSlug)
       .single()
 
     return {
@@ -508,7 +513,7 @@ export async function submitRegistration(partySlug: string, formData: z.infer<ty
 
     // Determine price from current tier, then apply referral discount and promo override.
     const currentTier = await getCurrentTierForParty(partySlug)
-    let price = currentTier.price || party.ticket_price
+    let price = formData.price
     let tierName = currentTier.name || "Standard"
 
     const normalizedAndrewIdCode = validatedData.appliedAndrewIDCode?.trim().toLowerCase()
