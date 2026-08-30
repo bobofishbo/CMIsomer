@@ -452,12 +452,16 @@ export async function getTicketTierInfo(partySlug: string) {
   }
 }
 
+function getPartyLookupSlug(partySlug: string): string {
+  return partySlug.length > 64 ? registrationTableName(partySlug) : partySlug
+}
+
 async function getCurrentTierForParty(partySlug: string): Promise<{ name: string; price: number; index: number; tiers: PriceTier[] }> {
   const priceTiers = await getPriceTiers(partySlug)
   const lookupSlug = getPartyLookupSlug(partySlug)
   const registrations = await getRegistrations(lookupSlug)
-  const confirmedCount = registrations.filter((reg) => reg.status !== "waitlisted").length
-  
+  const confirmedCount = registrations.filter((reg) => reg.status === "confirmed").length
+
   if (priceTiers.length === 0) {
     const { data: party } = await supabase
       .from("parties")
@@ -513,22 +517,20 @@ export async function submitRegistration(partySlug: string, formData: z.infer<ty
 
     // Determine price from current tier, then apply referral discount and promo override.
     const currentTier = await getCurrentTierForParty(partySlug)
-    let price = formData.price
+    let price = currentTier.price ?? validatedData.price ?? party.ticket_price
     let tierName = currentTier.name || "Standard"
 
     const normalizedAndrewIdCode = validatedData.appliedAndrewIDCode?.trim().toLowerCase()
-    const shouldApplyAndrewIdPromo =
-      partySlug === REFERRAL_DISCOUNT_PARTY_SLUG &&
-      !!normalizedAndrewIdCode &&
-      ANDREW_ID_PROMO_SET.has(normalizedAndrewIdCode)
-
-    if (shouldApplyAndrewIdPromo) {
-      price = Math.max(0, price - 1)
-    }
 
     if (validatedData.appliedPromoCode) {
       price = 0
       tierName = "Promo"
+    } else if (
+      partySlug === REFERRAL_DISCOUNT_PARTY_SLUG &&
+      normalizedAndrewIdCode &&
+      ANDREW_ID_PROMO_SET.has(normalizedAndrewIdCode)
+    ) {
+      price = applyAndrewIdDiscount(partySlug, price)
     }
 
     // Generate QR code
@@ -900,7 +902,7 @@ export async function createParty(formData: z.infer<typeof partySchema>) {
 
     // Create the registration table for this party
     const { error: fnError } = await supabase.rpc("create_party_registration_table", {
-      party_slug: registrationTableSuffix(slug),
+      party_slug: registrationTableName(slug),
     })
 
     if (fnError) {
